@@ -1,0 +1,36 @@
+{% set page_path %}{% block page_path %}{% endblock %}{% endset %}
+<!doctype html>
+<html lang="{{ language }}" data-theme="{{ theme }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}{% endblock %} | hookperch</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='common.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#content">{{ t("skip_to_content") }}</a>
+  <header class="page-width top-bar">
+    <a class="brand" href="{{ url_for('pages.show_home') }}">hookperch</a>
+    <p class="reminder">{{ t("test_data_reminder") }}</p>
+  </header>
+  <main id="content" class="page-width">{% block content %}{% endblock %}</main>
+  <footer class="page-width preferences">
+    <p>
+      <span>{{ t("language_label") }}</span>
+      {% for code in languages %}
+      <a href="{{ page_path }}?lang={{ code }}"{% if code == language %} aria-current="true"{% endif %}>{{ t("language_" ~ code) }}</a>
+      {% endfor %}
+    </p>
+    <p>
+      <span>{{ t("theme_label") }}</span>
+      {% for name in themes %}
+      <a href="{{ page_path }}?theme={{ name }}"{% if name == theme %} aria-current="true"{% endif %}>{{ t("theme_" ~ name) }}</a>
+      {% endfor %}
+    </p>
+  </footer>
+</body>
+</html>

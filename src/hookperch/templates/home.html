@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ t("home_title") }}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='home.js') }}" defer></script>{% endblock %}
+{% block content %}
+<div class="intro">
+  <h1>{{ t("home_title") }}</h1>
+  <p>{{ t("home_text") }}</p>
+  <form method="post" action="{{ url_for('pages.create') }}">
+    <button class="primary">{{ t("create_url") }}</button>
+  </form>
+  <p class="secondary">{{ t("home_limits") }}</p>
+</div>
+<section id="visits" class="visits" hidden>
+  <h2>{{ t("your_urls") }}</h2>
+  <p class="secondary">{{ t("your_urls_text") }}</p>
+  <ul id="visit-list" data-expires="{{ t('expires') }}"></ul>
+</section>
+{% endblock %}

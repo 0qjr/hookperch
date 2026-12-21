@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}{{ t("bin_title") }}{% endblock %}
+{% block page_path %}{{ url_for("pages.show_bin", view_id=bin.view_id) }}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='bin.js') }}" defer></script>{% endblock %}
+{% block content %}
+<section class="address" id="bin" data-path="{{ self.page_path() }}" data-events="{{ url_for('pages.stream_events', view_id=bin.view_id) }}" data-send-id="{{ bin.send_id }}" data-expires-at="{{ bin.expires_at }}">
+  <h1>{{ t("send_here") }}</h1>
+  <div class="address-line">
+    <code id="send-url">{{ send_url }}</code>
+    <button type="button" class="primary" data-copy="send-url" data-copied="{{ t('copied') }}">{{ t("copy") }}</button>
+  </div>
+  <p class="secondary">
+    {{ t("expires") }} <time datetime="{{ bin.expires_at | iso_time }}" data-format="full">{{ bin.expires_at | utc_time }}</time>.
+    {{ t("view_link_warning") }}
+  </p>
+</section>
+
+<div class="workspace">
+  <section class="perch" aria-labelledby="requests-title">
+    <div class="perch-head">
+      <h2 id="requests-title">{{ t("requests") }}</h2>
+      <p id="live-status" class="live-status" role="status" data-live="{{ t('live_on') }}" data-connecting="{{ t('live_connecting') }}" data-polling="{{ t('live_polling') }}"></p>
+    </div>
+    <div id="requests">
+      {% if summaries %}
+      <ul class="request-list">
+        {% for item in summaries %}
+        <li>
+          <a href="{{ url_for('pages.show_bin', view_id=bin.view_id, request=item.id) }}"{% if selected and item.id == selected.id %} aria-current="true"{% endif %} data-request="{{ item.id }}">
+            <span class="method method-{{ item.method | lower }}">{{ item.method }}</span>
+            <span class="path">{{ item.path }}</span>
+            <span class="facts">
+              <time datetime="{{ (item.received_at / 1000) | iso_time }}" data-format="clock">{{ (item.received_at / 1000) | utc_time }}</time>
+              <span>{{ file_size(item.size) }}</span>
+            </span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty">{{ t("no_request") }}</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section id="detail" class="detail" data-request="{{ selected.id if selected }}" aria-label="{{ t('request_detail') }}">
+    {% if selected %}
+    <header class="detail-head">
+      <h2><span class="method method-{{ selected.method | lower }}">{{ selected.method }}</span> <span class="target">{{ selected.target }}</span></h2>
+      <p class="secondary">
+        <time datetime="{{ (selected.received_at / 1000) | iso_time }}" data-format="precise">{{ (selected.received_at / 1000) | utc_time }}</time>,
+        {{ t("body_size", size=file_size(selected.body | length)) }}
+      </p>
+      <div class="actions">
+        {% if curl_command is not none %}
+        <button type="button" data-copy="curl-command" data-copied="{{ t('copied') }}">{{ t("copy_curl") }}</button>
+        {% else %}
+        <p class="secondary">{{ t("curl_unavailable") }}</p>
+        {% endif %}
+        <form method="post" action="{{ url_for('pages.delete_request', view_id=bin.view_id, capture_id=selected.id) }}">
+          <button>{{ t("delete_request") }}</button>
+        </form>
+      </div>
+    </header>
+
+    {% if selected.formatted_json is not none %}
+    <details open>
+      <summary>{{ t("formatted_json") }}</summary>
+      <pre tabindex="0">{{ selected.formatted_json }}</pre>
+    </details>
+    {% endif %}
+
+    <details{% if selected.formatted_json is none %} open{% endif %}>
+      <summary>{{ t("raw_body") }}</summary>
+      {% if not selected.body %}
+      <p class="secondary">{{ t("empty_body") }}</p>
+      {% else %}
+      {% if selected.text is none %}
+      <p class="secondary">{{ t("binary_body") }}</p>
+      {% else %}
+      <pre tabindex="0">{{ "\n" ~ selected.text }}</pre>
+      {% endif %}
+      <p><a href="{{ url_for('pages.download_body', view_id=bin.view_id, capture_id=selected.id) }}" download>{{ t("download_body") }}</a></p>
+      {% endif %}
+    </details>
+
+    {% if selected.parameters %}
+    <details open>
+      <summary>{{ t("parameters") }}</summary>
+      <dl class="pairs">
+        {% for name, value in selected.parameters %}<div><dt>{{ name }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+      </dl>
+    </details>
+    {% endif %}
+
+    <details open>
+      <summary>{{ t("headers") }}</summary>
+      <dl class="pairs">
+        {% for name, value in selected.headers %}<div><dt>{{ name }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+      </dl>
+    </details>
+
+    {% if curl_command is not none %}
+    <details>
+      <summary>{{ t("curl_command") }}</summary>
+      <pre id="curl-command" tabindex="0">{{ curl_command }}</pre>
+    </details>
+    {% endif %}
+    {% else %}
+    <div class="first-steps">
+      <h2>{{ t("first_request") }}</h2>
+      <p>{{ t("first_request_text") }}</p>
+      <pre id="first-command" tabindex="0">curl -H "Content-Type: application/json" -d "{\"hello\": \"world\"}" {{ send_url }}</pre>
+      <button type="button" data-copy="first-command" data-copied="{{ t('copied') }}">{{ t("copy_command") }}</button>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="settings">
+  <details id="response"{% if error_key or is_saved %} open{% endif %}>
+    <summary>{{ t("response_title") }} <span class="secondary">{{ bin.response.status }}, {{ bin.response.content_type }}</span></summary>
+    {% if error_key %}<p class="message message-error" role="alert">{{ t(error_key) }}</p>{% endif %}
+    {% if is_saved %}<p class="message" role="status">{{ t("response_saved") }}</p>{% endif %}
+    <form method="post" action="{{ url_for('pages.change_response', view_id=bin.view_id) }}" class="response-form">
+      <label>{{ t("response_status") }} <input type="number" name="status" min="200" max="599" required value="{{ response.status }}"></label>
+      <label>{{ t("response_type") }}
+        <select name="content_type">
+          {% for name in response_types %}<option{% if name == response.content_type %} selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>{{ t("response_delay") }} <input type="number" name="delay" min="0" max="10" required value="{{ response.delay }}"></label>
+      <label class="wide">{{ t("response_body") }} <textarea name="body" rows="5" spellcheck="false">{{ "\n" ~ response.body }}</textarea></label>
+      <button class="primary">{{ t("save_response") }}</button>
+    </form>
+  </details>
+  <details>
+    <summary>{{ t("delete_url") }}</summary>
+    <p>{{ t("delete_url_text") }}</p>
+    <form method="post" action="{{ url_for('pages.delete', view_id=bin.view_id) }}">
+      <button class="danger">{{ t("delete_url_confirm") }}</button>
+    </form>
+  </details>
+</section>
+{% endblock %}
