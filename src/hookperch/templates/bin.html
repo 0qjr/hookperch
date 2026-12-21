@@ -137,7 +137,7 @@
   <details>
     <summary>{{ t("delete_url") }}</summary>
     <p>{{ t("delete_url_text") }}</p>
-    <form method="post" action="{{ url_for('pages.delete', view_id=bin.view_id) }}">
+    <form id="delete-url" method="post" action="{{ url_for('pages.delete', view_id=bin.view_id) }}">
       <button class="danger">{{ t("delete_url_confirm") }}</button>
     </form>
   </details>

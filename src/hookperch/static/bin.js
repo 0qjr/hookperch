@@ -5,6 +5,7 @@ const bin = document.getElementById("bin");
 const liveStatus = document.getElementById("live-status");
 let isRefreshing = false;
 let needsRefresh = false;
+let events;
 
 function rememberVisit() {
   const visit = {
@@ -73,7 +74,7 @@ function leave() {
 
 function connect() {
   showStatus("connecting");
-  const events = new EventSource(bin.dataset.events);
+  events = new EventSource(bin.dataset.events);
   events.addEventListener("open", () => {
     showStatus("live");
     refresh();
@@ -118,7 +119,8 @@ document.addEventListener("click", (event) => {
 
 addEventListener("popstate", refresh);
 
-document.querySelector("form[action$='/delete'] .danger").addEventListener("click", () => {
+document.getElementById("delete-url").addEventListener("submit", () => {
+  events.close();
   forgetVisit(bin.dataset.path);
 });
 
