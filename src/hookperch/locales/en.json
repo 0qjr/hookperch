@@ -49,7 +49,7 @@
   "headers": "Headers",
   "curl_command": "curl command for bash",
   "first_request": "Send a first request",
-  "first_request_text": "Paste this command in a terminal. The request appears here without reloading the page.",
+  "first_request_text": "Paste this command in bash or in the Windows command prompt. The request appears here without reloading the page.",
   "copy_command": "Copy the command",
   "response_title": "Response sent back",
   "response_status": "HTTP code",

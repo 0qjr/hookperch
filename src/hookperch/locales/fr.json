@@ -49,7 +49,7 @@
   "headers": "En-têtes",
   "curl_command": "Commande curl pour bash",
   "first_request": "Envoyez une première requête",
-  "first_request_text": "Collez cette commande dans un terminal. La requête apparaît ici sans recharger la page.",
+  "first_request_text": "Collez cette commande dans bash ou dans l'invite de commandes Windows. La requête apparaît ici sans recharger la page.",
   "copy_command": "Copier la commande",
   "response_title": "Réponse renvoyée",
   "response_status": "Code HTTP",

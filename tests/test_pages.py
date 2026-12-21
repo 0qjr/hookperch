@@ -142,3 +142,10 @@ def test_closed_page_frees_its_place(app, client, addresses):
 
 def test_health_check_answers(client):
     assert client.get("/healthz").text == "ok"
+
+
+def test_displayed_address_and_paths_are_short(client, addresses):
+    send, view = addresses
+    assert f'<code id="send-url">http://localhost{send}</code>' in client.get(view).text
+    client.post(f"{send}/github")
+    assert '<span class="path">/github</span>' in client.get(view).text

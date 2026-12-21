@@ -32,7 +32,6 @@ class AnyPathConverter(BaseConverter):
 
 
 @blueprint.route("/in/<send_id>", defaults={"path": ""}, methods=METHODS)
-@blueprint.route("/in/<send_id>/", defaults={"path": ""}, methods=METHODS)
 @blueprint.route("/in/<send_id>/<any_path:path>", methods=METHODS)
 def receive_request(send_id: str, path: str) -> Response:
     services = get_services()
